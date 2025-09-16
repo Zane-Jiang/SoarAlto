@@ -357,7 +357,7 @@ void __attribute__((destructor)) bye(void)
         return;
     bye_done = 1;
 
-    unsigned int i, j, k;
+    unsigned int i, j;
     for (i = 1; i < MAX_TID; i++) {
         if (tids[i] == 0)
             break;
@@ -369,6 +369,7 @@ void __attribute__((destructor)) bye(void)
             char **strings = backtrace_symbols (l->callchain_strings, l->callchain_size);
             if (l->callchain_size >= 4) {
                 fprintf (dump, "%s ", strings[3]);
+                printf("[prof] treace  string: %s\n", (char*)(strings[3]));
             }
 
             libc_free(strings);

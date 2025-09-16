@@ -94,6 +94,7 @@ static int (*libc_munmap)(void *, size_t);
 static void *(*libc_memalign)(size_t, size_t);
 static int (*libc_posix_memalign)(void **, size_t, size_t);
 
+static int obj_count = 0;
 struct log *get_log()
 {
 #if IGNORE_FIRST_PROCESS
@@ -170,31 +171,29 @@ int _getpid()
 
 int check_trace(void *string, size_t sz)
 {
-    return -1;
-    char *ptr = (char *) string;
-    char *objs[] = {"405d7a", "40dc7f", "406eb4", "406ef8", \
-        "40dc14", "406e56", "407307", "406f46"};
-        
+    int ret = -1;
+    char *ptr = (char *) string;        
     int start = 0;
-    int end = 12;
-    int k1 = 7;
-    int k2 = 10;
+    int k1 = obj_count * 85/100;
     for (int i = start; i < k1; i += 1) {
         if (strstr(ptr, obj_names[i]) != NULL) {
-            return 0;
+            ret =  0;
         }
     }
+    int k2 = obj_count * 9/10;
     for (int i = k1; i < k2; i += 1) {
         if (strstr(ptr, obj_names[i]) != NULL) {
-            return -1;
+            ret =  -1;
         }
     }
+    int end = obj_count;
     for (int i = k2; i < end; i += 1) {
         if (strstr(ptr, obj_names[i]) != NULL) {
-            return 1;
+            ret = 1;
         }
     }
     
+    printf("[interc] treace  string : %s ret %d\n", (char*)string, ret);
     return -1;
 }
 
@@ -442,7 +441,7 @@ void __attribute__((destructor)) bye(void)
 int read_score(){
     FILE *file;
     char line[256];
-    int count = 0;
+    obj_count = 0;
     
     file = fopen("/home/jz/PaperLab/SoarAlto/src/soar/run/rst/obj_stat.csv", "r");
     if (file == NULL) {
@@ -457,7 +456,7 @@ int read_score(){
     }
     
 
-    while (fgets(line, sizeof(line), file) != NULL && count < MAX_LINES) {
+    while (fgets(line, sizeof(line), file) != NULL && obj_count < MAX_LINES) {
         char *token;
         int column = 0;
         char obj_name[MAX_NAME_LENGTH];
@@ -474,13 +473,13 @@ int read_score(){
                 }
                 obj_name[MAX_NAME_LENGTH - 1] = '\0'; 
                 
-                obj_names[count] = (char*)malloc(strlen(obj_name) + 1);
-                strcpy(obj_names[count], obj_name);
+                obj_names[obj_count] = (char*)libc_malloc(strlen(obj_name) + 1);
+                strcpy(obj_names[obj_count], obj_name);
             }
             token = strtok(NULL, ",");
             column++;
         }
-        count++;
+        obj_count++;
     }
     
     fclose(file);

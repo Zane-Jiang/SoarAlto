@@ -18,6 +18,7 @@ numactl --membind 0 ${VMTOUCH} -f -t ${GAPBS_GRAPH_DIR}/urand.sg -m 64G
 sleep 1
 echo "START ..."
 
+echo "[command] env  LD_PRELOAD="../prof/ldlib.so" ${GAPBS_DIR}/bc -f ${GAPBS_GRAPH_DIR}/urand.sg -i4 -n1 2>&1 > log &"
 env  LD_PRELOAD="../prof/ldlib.so" ${GAPBS_DIR}/bc -f ${GAPBS_GRAPH_DIR}/urand.sg -i4 -n1 2>&1 > log &
 cpid=$!
 sleep 1
