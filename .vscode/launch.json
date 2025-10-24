@@ -58,6 +58,7 @@
             "request": "launch",
             "cwd": "${workspaceFolder}/src/soar/run/rst",
             "python.pythonPath": "{workspaceFolder}/venv/bin/python",
+            "sudo": {"sudoCommand": "sudo -E"},
             "program": "${file}",
             "args": ["/home/jz/profdata/"],
             "console": "integratedTerminal"

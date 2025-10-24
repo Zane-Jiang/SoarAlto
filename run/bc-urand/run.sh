@@ -100,6 +100,8 @@ run_mlc() {
   return ${mlc_pid}
 }
 
+
+
 prologue() {
   if [[ " 1 5 " =~ " $ttype " ]]; then
     echo 1 | sudo tee /sys/kernel/mm/numa/demotion_enabled
@@ -175,6 +177,7 @@ run() {
   local timef="${output_dir}/time-th${thcnt}.log"
   local memf="${output_dir}/mem-th${thcnt}.log"
   local scalef="${output_dir}/scale-th${thcnt}.log"
+  local pingpongf="$RSTDIR/rst/rst-${sysmap[$ttype]}/pingpong-th${thcnt}.log"
 
   local soar_env=""
   if [[ $ttype == 11 ]]; then
@@ -201,7 +204,8 @@ run() {
 
   start_time=$(date +%s)
   prologue
-
+  sudo python3 $RUNDIR/detect_pingpong.py start >> $pingpongf 2>&1 &
+  sleep 2
   prefix=""
   if [[ $ttype == 9 ]]; then
     prefix="numactl -N0 -m0"
@@ -246,7 +250,7 @@ run() {
   end_time=$(date +%s)
   elapsed_time=$((end_time - start_time))
   echo "Elapsed time: $elapsed_time seconds" | tee $timef
-
+  sudo python3 $RUNDIR/detect_pingpong.py stop >> $pingpongf 2>&1
   sudo kill -INT ${pid_get_pgstat}
   sudo kill -9 ${pid_get_pgstat}
 

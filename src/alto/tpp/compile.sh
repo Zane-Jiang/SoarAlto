@@ -12,7 +12,7 @@ git apply tpp-alto.patch
 echo "make oldconfig ...";
 yes "" | make oldconfig > $LOGF 2>&1 || exit ;
 echo "make ...";
-make -j 21 >> $LOGF 2>&1 || exit ;
+make -j 24  EXTRA_CFLAGS=-Wno-error=use-after-free  || exit ;
 echo "make INSTALL_MOD_STRIP=1 modules_install ...";
 make INSTALL_MOD_STRIP=1 modules_install >> $LOGF 2>&1 || exit ;
 echo "make install ...";
